@@ -930,3 +930,138 @@ footer em {
     break-inside: avoid;
   }
 }
+body:has(.welcome) {
+  padding: 0;
+}
+.welcome {
+  width: min(100%, 990px);
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  padding: 18px;
+  gap: 0;
+}
+.welcome section {
+  border: none;
+  box-shadow: none;
+}
+.intro {
+  position: relative;
+  overflow: hidden;
+  background: #e4f5f0;
+  --art: 105px;
+  padding: 22px 21px 103px;
+  color: #103c36;
+  border-radius: 22px 22px 0 0;
+}
+.intro .brand {
+  display: flex;
+  padding: 0;
+  margin: 0 0 20px;
+  height: auto;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+.intro .brand img {
+  width: 35px;
+}
+.intro .brand strong {
+  color: #087961;
+  margin-left: -6px;
+}
+.intro h1 {
+  font-size: 30px;
+}
+.intro p {
+  color: #285c52;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.welcome .choices {
+  padding: 23px 18px 16px;
+  border-radius: 0 0 22px 22px;
+  display: grid;
+  gap: 12px;
+}
+.choices h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+.choices button {
+  padding: 15px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 12px;
+  justify-content: flex-start;
+}
+.choices button:not(.primary) > svg:first-child,
+.choices p svg {
+  color: var(--green);
+}
+.choices button b {
+  font-size: 15px;
+}
+.choices button small {
+  font-size: 12px;
+}
+.choices .primary small {
+  color: #edfffb;
+}
+.choices p {
+  margin: 6px 0;
+}
+@media (min-width: 800px) {
+  .welcome {
+    grid-template-columns: 1fr 1.1fr;
+    padding: 35px;
+  }
+  .welcome .intro {
+    padding: 42px 32px 178px;
+    --art: 176px;
+    border-radius: 24px 0 0 24px;
+  }
+  .intro .brand {
+    margin-bottom: 46px;
+    font-size: 21px;
+  }
+  .intro h1 {
+    font-size: 38px;
+  }
+  .intro p {
+    font-size: 16px;
+    max-width: 325px;
+  }
+  .welcome .choices {
+    padding: 42px 34px;
+    gap: 16px;
+    border-radius: 0 24px 24px 0;
+  }
+  .choices h2 {
+    font-size: 22px;
+  }
+  .choices button {
+    padding: 18px;
+    gap: 16px;
+  }
+  .choices button b {
+    font-size: 16px;
+  }
+  .choices button small {
+    font-size: 13px;
+  }
+}
+
+.intro::after{
+ content:"";
+ position:absolute;
+ bottom:0;
+ left:0;
+ right:0;
+ height:var(--art);
+ background:linear-gradient(#e4f5f0,transparent 26%),url(/paisagem.svg) right bottom/cover no-repeat;
+}
+@media(min-width:450px) and (max-width:799px){
+ .welcome{max-width:520px}
+ .intro{--art:137px;padding-bottom:135px}
+}

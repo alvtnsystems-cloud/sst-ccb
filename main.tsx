@@ -41,6 +41,7 @@ import {
   check,
   validate,
   fresh,
+  demo,
   overview,
   deadline,
   register,
@@ -150,7 +151,228 @@ function Avatar({ p }: { p: Person }) {
 const toggle = (a: string[], id: string) =>
   a.includes(id) ? a.filter((k) => k !== id) : [...a, id];
 type Form = { kind: string; title: string; data: any };
-function App({ initial }: { initial: Doc }) {
+async function readText(file: File) {
+  check(file.size <= 32 * 1024 * 1024, "Arquivo acima de 32 MiB.");
+  return new TextDecoder("utf-8", { fatal: true }).decode(
+    await file.arrayBuffer(),
+  );
+}
+async function readBackup(file: File) {
+  const text = await readText(file);
+  let raw;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw Error("Arquivo .ssma inválido. Confira o backup.");
+  }
+  return validate(raw);
+}
+
+function Welcome({ enter }: { enter: (doc: Doc) => void }) {
+  const [files, setFiles] = useState<Doc[]>([]),
+    [busy, setBusy] = useState(true),
+    [error, setError] = useState(""),
+    [creating, setCreating] = useState(false),
+    [name, setName] = useState(""),
+    [preview, setPreview] = useState<Base | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    list()
+      .then(setFiles)
+      .catch(() => setError("Não foi possível listar as bases locais."))
+      .finally(() => setBusy(false));
+  }, []);
+  async function run(fn: () => Promise<Doc | void>) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const doc = await fn();
+      if (doc) enter(doc);
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Não foi possível abrir a base.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const sample = files.find((f) => f.b.demo);
+  const close = () => {
+    if (!busy) {
+      setCreating(false);
+      setPreview(null);
+      setError("");
+    }
+  };
+  const message = error && (
+    <p className="warn" role="alert">
+      {error}
+    </p>
+  );
+  return (
+    <main className="welcome">
+      <section className="intro">
+        <div className="brand">
+          <img src="./logo.svg" alt="" />
+          SSMA <strong>CCB</strong>
+        </div>
+        <h1>Boas-vindas!</h1>
+        <p>
+          Organize os voluntários, os treinamentos e os vencimentos da sua
+          comum.
+        </p>
+      </section>
+      <section className="choices">
+        <h2>Como deseja começar?</h2>
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => {
+            setError("");
+            setCreating(true);
+          }}
+        >
+          <Plus />
+          <span className="grow">
+            <b>Criar nova base</b>
+            <small>Comece sem voluntários cadastrados.</small>
+          </span>
+          <ChevronRight />
+        </button>
+        <button disabled={busy} onClick={() => picker.current?.click()}>
+          <FolderOpen />
+          <span className="grow">
+            <b>Importar base</b>
+            <small>Restaure um arquivo .ssma.</small>
+          </span>
+          <ChevronRight />
+        </button>
+        <input
+          type="file"
+          hidden
+          style={{ display: "none" }}
+          ref={picker}
+          accept=".ssma,.json"
+          aria-label="Selecionar backup"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f)
+              run(async () => {
+                setPreview(await readBackup(f));
+              });
+          }}
+        />
+        <button
+          disabled={busy}
+          onClick={() =>
+            run(() => (sample ? openDoc(sample.key) : save(demo())))
+          }
+        >
+          <Users />
+          <span className="grow">
+            <b>Explorar demonstração</b>
+            <small>
+              {sample
+                ? "Retome a base de exemplo salva."
+                : "Conheça o sistema com dados fictícios."}
+            </small>
+          </span>
+          <ChevronRight />
+        </button>
+        {!creating && !preview && message}
+        {files.some((f) => f !== sample) && (
+          <>
+            <h3>Bases neste dispositivo</h3>
+            {files
+              .filter((f) => f !== sample)
+              .map((f) => (
+                <button
+                  key={f.key}
+                  disabled={busy}
+                  onClick={() => run(() => openDoc(f.key))}
+                >
+                  <HardDrive />
+                  <span className="grow">
+                    {f.b.name}
+                    {f.b.demo ? " (exemplo)" : ""}
+                    <small>
+                      {f.b.people.length} voluntários ·{" "}
+                      {new Date(f.updated).toLocaleString("pt-BR")}
+                    </small>
+                  </span>
+                  <ChevronRight />
+                </button>
+              ))}
+          </>
+        )}
+        <p className="line">
+          <ShieldCheck />
+          Os dados ficam neste navegador. Faça backups para evitar perdas.
+        </p>
+      </section>
+      {(creating || preview) && (
+        <Modal
+          title={creating ? "Criar nova base" : "Importar base"}
+          close={close}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              run(() => save(preview ?? fresh(name.trim())));
+            }}
+          >
+            {preview ? (
+              <p>
+                <b>{preview.name}</b> · {preview.people.length} voluntários ·{" "}
+                {preview.records.length} registros. Será criada uma cópia
+                separada neste dispositivo.
+              </p>
+            ) : (
+              <label>
+                Nome da comum congregação
+                <input
+                  required
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ex. Jardim das Flores"
+                />
+              </label>
+            )}
+            {message}
+            <div className="end">
+              <button type="button" onClick={close}>
+                Cancelar
+              </button>
+              <button disabled={busy} className="primary">
+                {preview ? "Importar" : "Criar base"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </main>
+  );
+}
+function Session({ initial }: { initial: Doc | null }) {
+  const [current, setCurrent] = useState(initial);
+  useEffect(() => {
+    document.documentElement.classList.toggle(
+      "dark",
+      localStorage.theme === "dark",
+    );
+    window.scrollTo(0, 0);
+  }, [current]);
+  return current ? (
+    <App initial={current} welcome={() => setCurrent(null)} />
+  ) : (
+    <Welcome enter={setCurrent} />
+  );
+}
+
+function App({ initial, welcome }: { initial: Doc; welcome: () => void }) {
   const [doc, setDoc] = useState(initial),
     [page, setPage] = useState(0),
     [modal, setModal] = useState<Form | null>(null),
@@ -566,20 +788,14 @@ function App({ initial }: { initial: Doc }) {
   }
   function read(file: File, isCSV: boolean) {
     run(async () => {
-      check(file.size <= 32 * 1024 * 1024, "Arquivo acima de 32 MiB.");
-      const s = new TextDecoder("utf-8", { fatal: true }).decode(
-        await file.arrayBuffer(),
-      );
-      if (isCSV) show("csv", "Adicionar voluntários", { base: append(b, s) });
-      else {
-        let raw;
-        try {
-          raw = JSON.parse(s);
-        } catch {
-          throw Error("Arquivo .ssma inválido. Confira o backup.");
-        }
-        show("import", "Restaurar como nova cópia", { base: validate(raw) });
-      }
+      if (isCSV)
+        show("csv", "Adicionar voluntários", {
+          base: append(b, await readText(file)),
+        });
+      else
+        show("import", "Restaurar como nova cópia", {
+          base: await readBackup(file),
+        });
     });
   }
   function input(label: string, key = "name", type = "text", disabled = false) {
@@ -1079,6 +1295,10 @@ function App({ initial }: { initial: Doc }) {
                       Renomear
                     </button>
                   </div>
+                  <button className="link" onClick={welcome}>
+                    <LayoutDashboard />
+                    Tela de boas-vindas
+                  </button>
                   <p className="warn">
                     <Info /> Os dados podem revelar vínculo religioso. O
                     navegador e os arquivos guardam dados sem senha. Use um
@@ -1553,7 +1773,7 @@ function App({ initial }: { initial: Doc }) {
 }
 const root = createRoot(document.getElementById("root")!);
 start()
-  .then((doc) => root.render(<App initial={doc} />))
+  .then((doc) => root.render(<Session initial={doc} />))
   .catch(() =>
     root.render(
       <main>

@@ -13,6 +13,7 @@ try {
     [d, "Segunda edição"],
   ]) {
     await p.goto(url);
+    if (p === a) await p.getByText("Explorar demonstração").click();
     await p.locator("aside").getByText("Voluntários").click();
     await p.getByText("Novo voluntário").click();
     await p.locator("dialog input").first().fill(name);

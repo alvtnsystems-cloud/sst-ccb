@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import { type Base, validate, check, demo, uid } from "./model.ts";
+import { type Base, validate, check, uid } from "./model.ts";
 export type Doc = { key: string; rev: number; updated: number; b: Base };
 const db = new Dexie("ccb-ssma");
 db.version(1).stores({ files: "key,updated", meta: "key" });
@@ -26,7 +26,7 @@ export function save(b: Base, prev?: Doc) {
       updated: Date.now(),
     };
     await files.put(doc);
-    await meta.put({ key: "last", value: key });
+    await meta.put({ key: "last", value: key, selected: true });
     return doc;
   });
 }
@@ -34,12 +34,24 @@ export async function openDoc(key: string) {
   const doc = await files.get(key);
   check(doc, "Base indisponível.");
   doc.b = validate(doc.b);
-  await meta.put({ key: "last", value: key });
+  await meta.put({ key: "last", value: key, selected: true });
   return doc;
 }
 export async function start() {
   const last = await meta.get("last");
-  return last ? openDoc(last.value) : save(demo());
+  if (!last) return null;
+  const doc = await files.get(last.value);
+  if (!doc) return null;
+  // Older versions created the first demo automatically. Only prompt for
+  // an untouched, lone example. Never remove or rewrite existing records.
+  if (
+    !last.selected &&
+    doc.b.demo &&
+    doc.rev === 1 &&
+    (await files.count()) === 1
+  )
+    return null;
+  return { ...doc, b: validate(doc.b) };
 }
 export async function remove(d: Doc) {
   await db.transaction("rw", files, meta, async () => {

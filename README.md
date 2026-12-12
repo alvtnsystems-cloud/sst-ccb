@@ -4,11 +4,11 @@ MVP independente em português para uma comum congregação por arquivo. Inclui 
 
 ## Experimentar agora
 
-Após gerar o build, use SSMA-CCB.html, abra em um navegador moderno e confira a etiqueta Demonstração. O HTML contém todos os recursos para teste sem servidor. Se o navegador bloquear armazenamento local de arquivos, use a publicação abaixo. O escopo de armazenamento de arquivos locais pode variar. Baixe seu backup antes de mover ou renomear o HTML. Use o build publicado para instalação PWA.
+Após gerar o build, abra SSMA-CCB.html em um navegador moderno. O HTML contém todos os recursos para teste sem servidor. Se o navegador bloquear armazenamento local de arquivos, use a publicação abaixo. O escopo de armazenamento de arquivos locais pode variar. Baixe seu backup antes de mover ou renomear o HTML. Use o build publicado para instalação PWA.
 
 ## Usar
 
-1. Na primeira abertura, escolha **Criar minha base** abaixo do painel ou vá a **Arquivos → Nova base** pelo nome da comum no topo. No celular use também **Mais**. A demonstração é editável, com 48 voluntários fictícios e regras simuladas. Evite misturar dados reais com ela.
+1. Na primeira abertura, escolha **Criar nova base**, **Importar base** ou **Explorar demonstração**. O próximo acesso abre a última base escolhida. Para voltar às opções iniciais, selecione o nome da comum e depois **Tela de boas-vindas**. A demonstração é editável, com 48 voluntários fictícios e regras simuladas. Evite misturar dados reais com ela.
 2. Em **Voluntários**, informe o nome e selecione atividades. Abra a ficha para editar ou inativar. O filtro de cadastro permite localizar inativos e reativá-los.
 3. Toque em **Atualizar documento**, escolha ASOv, integração, NR 18, NR 35 ou outro item da lista. Informe emissão ou realização e, se houver, o vencimento. A referência é opcional. Marque a conferência após verificar a documentação. Uma renovação cria outra entrada. Para corrigir, abra o registro no histórico.
 4. Em **Atualizar em lote**, busque e selecione os voluntários que compartilham os mesmos dados. Verifique a seleção antes de confirmar. Uma duplicata cancela o lote.
@@ -27,7 +27,7 @@ Faça backup após cada sessão e antes de atualizar. Limpeza do navegador, falt
 
 ## GitHub Pages
 
-A pasta docs contém o site pronto para publicar. Use a branch main e a pasta /docs em Settings → Pages → Deploy from a branch. Para atualizar, execute `npm run pages` e envie o código e a pasta docs juntos. A pasta docs é regenerada por completo. Não guarde documentos pessoais nela. O repositório contém somente o aplicativo, sua documentação e exemplos gerados com dados fictícios.
+A pasta docs contém o site pronto para publicar. Nesta publicação, use a raiz da branch gh-pages com o conteúdo da pasta docs. Para atualizar, execute `npm run pages` e envie o código à main e publique o conteúdo de docs na raiz de gh-pages. A pasta docs é regenerada por completo. Não guarde documentos pessoais nela. O repositório contém somente o aplicativo, sua documentação e exemplos gerados com dados fictícios.
 
 ## Publicar e instalar
 

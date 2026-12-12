@@ -46,9 +46,9 @@ const more = async (item) => {
 };
 try {
   await p.goto(url);
-  await shown("Criar minha base");
+  await shown("Criar nova base");
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
-  await click("Criar minha base");
+  await click("Criar nova base");
   await label("Nome da comum congregação").fill("Base teste");
   await save();
   await click("Voluntários");

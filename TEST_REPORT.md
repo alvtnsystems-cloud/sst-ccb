@@ -17,7 +17,7 @@ Os testes de domínio cobrem catálogo inicial, migração, serialização, dado
 
 Durante a verificação, foi corrigido o caminho da ilustração em produção. Ajustes dos testes incluíram aguardar a efetivação da importação antes de iniciar a próxima e testar a falta de referência em registro efetivamente marcado como conferido.
 
-Um teste adicional (subpath.mjs) simulou a pasta /ssma-ccb/ servindo docs nessa rota na porta 4268 e confirmou o escopo do service worker e a recarga offline.
+Um teste adicional (subpath.mjs) simulou a pasta /sst-ccb/ servindo docs nessa rota na porta 4268 e confirmou o escopo do service worker e a recarga offline.
 
 ## Reprodução
 
@@ -35,3 +35,7 @@ O script abre temporariamente a porta local 4273. As capturas ficam em /tmp. O C
 ## Limites
 
 Não foram feitos instalação em aparelho físico, ensaios Safari/Firefox, certificação de acessibilidade, auditoria independente de segurança, simulação de falta de espaço, testes de grande carga ou homologação de regras pelo SSMA. A execução offline foi testada por emulação de rede no Chromium. A publicação em domínio externo fica a cargo da equipe responsável.
+
+## Tela de boas-vindas
+
+O teste welcome.mjs confirma que o primeiro acesso não grava bases, que a demonstração só é criada por escolha do usuário e que, após a escolha, ela é retomada. Também simula a antiga demonstração automática sem edições, verifica que ela é reaproveitada sem duplicação, rejeita uma importação inválida e confirma a reabertura de uma base importada. O teste móvel e o HTML portátil verificam a criação de base vazia.

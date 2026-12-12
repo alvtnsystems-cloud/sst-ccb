@@ -12,7 +12,7 @@ const js = asset(".js")
   .replaceAll("./logo.svg", data("logo.svg"))
   .replaceAll("</script", "<\\/script");
 const hash = createHash("sha256").update(js).digest("base64");
-const css = asset(".css").replace("../paisagem.svg", data("paisagem.svg"));
+const css = asset(".css").replaceAll("../paisagem.svg", data("paisagem.svg"));
 const html = read("index.html")
   .replace(
     /<link rel="manifest"[\s\S]+?<\/head>/,
