@@ -1,0 +1,8 @@
+node_modules/
+dist/
+SSMA-CCB.html
+*.ssma
+*.csv
+*.pdf
+*.zip
+.env*
