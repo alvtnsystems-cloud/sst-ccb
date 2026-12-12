@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   validate,
+  whatsappUrl,
   demo,
   fresh,
   overview,
@@ -149,4 +150,11 @@ test("contatos são opcionais, protegidos no CSV e preservados no backup", () =>
   }
   delete p.emergencyPhone;
   assert.throws(() => validate(b));
+});
+
+test("WhatsApp usa apenas dígitos e um único código de país", () => {
+  for (const n of ["(11) 90000-0000", "+55 (11) 90000-0000", "5511900000000"])
+    assert.equal(whatsappUrl(n), "https://wa.me/5511900000000");
+  assert.equal(whatsappUrl("55 3000-0000"), "https://wa.me/555530000000");
+  assert.throws(() => whatsappUrl("11900000000?text=teste"));
 });

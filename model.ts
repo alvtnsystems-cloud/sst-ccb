@@ -41,9 +41,16 @@ const addedCourses = [
 export function validPhone(value: string) {
   return /^(?:\+?55 ?)?(?:\([1-9]\d\)|[1-9]\d) ?\d{4,5}[- ]?\d{4}$/.test(value);
 }
-export function dialNumber(value: string) {
+function internationalDigits(value: string) {
   const digits = value.replace(/\D/g, "");
-  return "tel:+" + (digits.length > 11 ? digits : "55" + digits);
+  return digits.length > 11 ? digits : "55" + digits;
+}
+export function dialNumber(value: string) {
+  return "tel:+" + internationalDigits(value);
+}
+export function whatsappUrl(value: string) {
+  check(validPhone(value), "Telefone inválido.");
+  return "https://wa.me/" + internationalDigits(value);
 }
 const phone = z.string().max(24).refine(validPhone);
 const schema = z.strictObject({

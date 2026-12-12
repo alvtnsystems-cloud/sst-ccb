@@ -5,7 +5,7 @@ Ambiente Linux, Node 24.24.0, Chromium headless 141 via Playwright Core. Dados f
 | Verificação | Resultado |
 |---|---|
 | npm run build | TypeScript estrito e build concluídos. Rollup descartou comentários de otimização do Zod sem impedir a compilação. |
-| npm test | 11/11 testes de domínio, sem falhas ou omissões. |
+| npm test | 12/12 testes de domínio, sem falhas ou omissões. |
 | screen.mjs | Painel renderizado em 320, 390, 768 e 1366 px de largura, altura 900. Largura do corpo igual à janela. Capturas inspecionadas em celular e computador. |
 | e2e.mjs | Janela 375 × 812 com toque. Criação, duas pessoas, edição, múltiplas atividades, validação, pendência, registro individual, referência, ASOv em lote, histórico, relatório CSV e impressão em PDF passaram. |
 | Portabilidade | Backup baixado, JSON inválido rejeitado sem alterar o anterior, CSV acrescentado e restauração comparada integralmente ao objeto exportado. |
@@ -43,3 +43,7 @@ O teste welcome.mjs confirma que o primeiro acesso não grava bases, que a demon
 ## Contatos e novos treinamentos
 
 O teste móvel com dados fictícios cobre edição de telefone, nome e telefone de emergência, endereços tel: sem efetuar chamadas, registro de NR 06 e NR 12, restauração de contatos e remoção offline. Os testes de domínio cobrem validação de telefones, exclusão dos contatos no CSV e migração de bases v3 com e sem treinamentos equivalentes.
+
+## Acesso ao WhatsApp
+
+O teste de domínio valida a formatação com DDD e código do país. O teste móvel simula a abertura da janela no clique e verifica destino, número, ausência de mensagem, proteção do referenciador e remoção do botão ao apagar o telefone. A inspeção a 320 px confirmou o alinhamento com Ligar. Não houve contato real nem teste de entrega de mensagem.

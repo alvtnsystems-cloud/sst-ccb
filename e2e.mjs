@@ -72,6 +72,25 @@ try {
   await save();
   await click("Teste Editado");
   await shown("Contato Fictício");
+  await p.evaluate(() => {
+    window.open = (...args) => {
+      window.testOpen = args;
+      return null;
+    };
+  });
+  const chat = p.getByRole("button", { name: /WhatsApp/ });
+  assert.equal(await chat.count(), 1);
+  await chat.click();
+  assert.deepEqual(await p.evaluate(() => window.testOpen), [
+    "https://wa.me/5511900000000",
+    "_blank",
+    "noopener,noreferrer",
+  ]);
+  await p.setViewportSize({ width: 320, height: 740 });
+  await size();
+  await p.screenshot({ path: "/tmp/chat5.png" });
+  await p.setViewportSize({ width: 375, height: 812 });
+
   assert.deepEqual(
     await p
       .locator(".contact a")
@@ -191,6 +210,7 @@ try {
   await save();
   await click("Teste Editado");
   assert.equal(await p.locator(".contact").count(), 0);
+  assert.equal(await p.locator(".whatsapp").count(), 0);
   await label("Fechar").click();
   await click("Teste Dois");
   await click("Editar");

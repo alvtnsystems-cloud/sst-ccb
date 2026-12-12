@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Phone,
+  MessageCircle,
   LayoutDashboard,
   Users,
   GraduationCap,
@@ -44,6 +45,7 @@ import {
   fresh,
   validPhone,
   dialNumber,
+  whatsappUrl,
   demo,
   overview,
   deadline,
@@ -154,17 +156,19 @@ function Avatar({ p }: { p: Person }) {
 const toggle = (a: string[], id: string) =>
   a.includes(id) ? a.filter((k) => k !== id) : [...a, id];
 function Contact({
+  whatsapp = false,
   label,
   phone,
   name,
 }: {
+  whatsapp?: boolean;
   label: string;
   phone?: string;
   name?: string;
 }) {
   if (!phone && !name) return null;
   return (
-    <div className="contact">
+    <div className={whatsapp ? "contact volunteerContact" : "contact"}>
       <div className="grow">
         <small>{label}</small>
         {name && <b>{name}</b>}
@@ -178,6 +182,19 @@ function Contact({
           <Phone />
           Ligar
         </a>
+      )}
+      {whatsapp && phone && (
+        <button
+          type="button"
+          className="whatsapp"
+          aria-label="Conversar com o voluntário pelo WhatsApp"
+          onClick={() =>
+            window.open(whatsappUrl(phone), "_blank", "noopener,noreferrer")
+          }
+        >
+          <MessageCircle />
+          WhatsApp
+        </button>
       )}
     </div>
   );
@@ -1558,7 +1575,11 @@ function App({ initial, welcome }: { initial: Doc; welcome: () => void }) {
               <p>
                 {d.active ? "Ativo" : "Inativo"} · {jobs(d)}
               </p>
-              <Contact label="Telefone do voluntário" phone={current.p.phone} />
+              <Contact
+                whatsapp
+                label="Telefone do voluntário"
+                phone={current.p.phone}
+              />
               <Contact
                 label="Contato de emergência"
                 name={current.p.emergencyName}

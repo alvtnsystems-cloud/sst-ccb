@@ -1,6 +1,6 @@
 # Arquitetura
 
-A aplicação React 19 + TypeScript é compilada pelo Vite 7. O arquivo de lock fixa as versões. A hospedagem serve bytes estáticos. Não há autenticação, backend, banco remoto, fontes externas ou chamadas de integração. Na versão web, o servidor recebe as requisições normais dos recursos estáticos. Os registros não compõem caminhos, consultas ou requisições.
+A aplicação React 19 + TypeScript é compilada pelo Vite 7. O arquivo de lock fixa as versões. A hospedagem serve bytes estáticos. Não há autenticação, backend, banco remoto, fontes externas ou chamadas de integração. Na versão web, o servidor recebe as requisições normais dos recursos estáticos. Ao tocar no botão WhatsApp, o usuário abre um endereço externo wa.me com apenas o número do voluntário. O navegador usa noopener e noreferrer. A ficha não consulta o WhatsApp ao carregar.
 
 ## Módulos
 
