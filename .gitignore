@@ -6,3 +6,8 @@ SSMA-CCB.html
 *.pdf
 *.zip
 .env*
+SOURCES.md
+project_sources/
+*.xlsx
+*.docx
+*.pptx
