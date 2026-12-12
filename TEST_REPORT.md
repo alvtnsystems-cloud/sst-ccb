@@ -5,7 +5,7 @@ Ambiente Linux, Node 24.24.0, Chromium headless 141 via Playwright Core. Dados f
 | Verificação | Resultado |
 |---|---|
 | npm run build | TypeScript estrito e build concluídos. Rollup descartou comentários de otimização do Zod sem impedir a compilação. |
-| npm test | 9/9 testes de domínio, sem falhas ou omissões. |
+| npm test | 11/11 testes de domínio, sem falhas ou omissões. |
 | screen.mjs | Painel renderizado em 320, 390, 768 e 1366 px de largura, altura 900. Largura do corpo igual à janela. Capturas inspecionadas em celular e computador. |
 | e2e.mjs | Janela 375 × 812 com toque. Criação, duas pessoas, edição, múltiplas atividades, validação, pendência, registro individual, referência, ASOv em lote, histórico, relatório CSV e impressão em PDF passaram. |
 | Portabilidade | Backup baixado, JSON inválido rejeitado sem alterar o anterior, CSV acrescentado e restauração comparada integralmente ao objeto exportado. |
@@ -39,3 +39,7 @@ Não foram feitos instalação em aparelho físico, ensaios Safari/Firefox, cert
 ## Tela de boas-vindas
 
 O teste welcome.mjs confirma que o primeiro acesso não grava bases, que a demonstração só é criada por escolha do usuário e que, após a escolha, ela é retomada. Também simula a antiga demonstração automática sem edições, verifica que ela é reaproveitada sem duplicação, rejeita uma importação inválida e confirma a reabertura de uma base importada. O teste móvel e o HTML portátil verificam a criação de base vazia.
+
+## Contatos e novos treinamentos
+
+O teste móvel com dados fictícios cobre edição de telefone, nome e telefone de emergência, endereços tel: sem efetuar chamadas, registro de NR 06 e NR 12, restauração de contatos e remoção offline. Os testes de domínio cobrem validação de telefones, exclusão dos contatos no CSV e migração de bases v3 com e sem treinamentos equivalentes.

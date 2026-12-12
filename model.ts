@@ -30,14 +30,38 @@ const id = z.uuid(),
     .min(10)
     .refine((d) => d >= "1900-01-01" && d < "9900-01-01"),
   months = z.number().int().min(0).max(600);
+const addedCourses = [
+  {
+    name: "NR 06 · Equipamento de proteção individual",
+    pattern: /\bnr[\s.\-–]*0?6\b/,
+  },
+  { name: "NR 12 · Máquinas e equipamentos", pattern: /\bnr[\s.\-–]*12\b/ },
+];
+
+export function validPhone(value: string) {
+  return /^(?:\+?55 ?)?(?:\([1-9]\d\)|[1-9]\d) ?\d{4,5}[- ]?\d{4}$/.test(value);
+}
+export function dialNumber(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return "tel:+" + (digits.length > 11 ? digits : "55" + digits);
+}
+const phone = z.string().max(24).refine(validPhone);
 const schema = z.strictObject({
-  version: z.literal(3),
+  version: z.literal(4),
   aso: id,
   id,
   name,
   demo: z.boolean(),
   people: z.array(
-    z.strictObject({ id, name, active: z.boolean(), activities: ids }),
+    z.strictObject({
+      id,
+      name,
+      active: z.boolean(),
+      activities: ids,
+      phone: phone.optional(),
+      emergencyName: name.optional(),
+      emergencyPhone: phone.optional(),
+    }),
   ),
   courses: z.array(z.strictObject({ id, name, months })),
   jobs: z.array(
@@ -96,6 +120,18 @@ export function validate(raw: any): Base {
     }
     raw = { ...raw, version: 3, courses, aso: a.id };
   }
+  if (raw?.version === 3 && Array.isArray(raw.courses)) {
+    const courses = [...raw.courses];
+    for (const item of addedCourses) {
+      if (
+        !courses.some(
+          (c) => typeof c?.name === "string" && item.pattern.test(norm(c.name)),
+        )
+      )
+        courses.push({ id: uid(), name: item.name, months: 0 });
+    }
+    raw = { ...raw, version: 4, courses };
+  }
   const parsed = schema.safeParse(raw);
   if (!parsed.success)
     throw Error(
@@ -122,7 +158,13 @@ export function validate(raw: any): Base {
     b.courses.some((c) => c.id === b.aso && norm(c.name) === "asov"),
     "Tipo ASOv ausente.",
   );
-  for (const p of b.people) check(p.activities.every((k) => job.has(k)));
+  for (const p of b.people) {
+    check(p.activities.every((k) => job.has(k)));
+    check(
+      !p.emergencyName || p.emergencyPhone,
+      "Contato de emergência sem telefone.",
+    );
+  }
   for (const j of b.jobs) check(j.requires.every((k) => course.has(k)));
   const events = new Map(b.events.map((e) => [e.id, e])),
     done = new Set(),
@@ -165,7 +207,7 @@ export function fresh(name: string): Base {
     aso,
     name,
     id: uid(),
-    version: 3,
+    version: 4,
     demo: false,
     people: [],
     events: [],
@@ -185,6 +227,7 @@ export function fresh(name: string): Base {
       "NR 10 · Eletricidade",
       "Termo de adesão",
       "Ficha de EPI",
+      ...addedCourses.map((c) => c.name),
     ]
       .map((name) => ({ id: uid(), name, months: 0 }))
       .concat([{ id: aso, name: "ASOv", months: 0 }]),

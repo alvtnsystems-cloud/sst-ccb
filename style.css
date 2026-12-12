@@ -1052,16 +1052,57 @@ body:has(.welcome) {
   }
 }
 
-.intro::after{
- content:"";
- position:absolute;
- bottom:0;
- left:0;
- right:0;
- height:var(--art);
- background:linear-gradient(#e4f5f0,transparent 26%),url(/paisagem.svg) right bottom/cover no-repeat;
+.intro::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--art);
+  background:
+    linear-gradient(#e4f5f0, transparent 26%),
+    url(/paisagem.svg) right bottom/cover no-repeat;
 }
-@media(min-width:450px) and (max-width:799px){
- .welcome{max-width:520px}
- .intro{--art:137px;padding-bottom:135px}
+@media (min-width: 450px) and (max-width: 799px) {
+  .welcome {
+    max-width: 520px;
+  }
+  .intro {
+    --art: 137px;
+    padding-bottom: 135px;
+  }
+}
+.emergency {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--soft);
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.contact small {
+  margin: 0 0 4px;
+}
+.contact a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  background: var(--hint);
+  color: var(--green);
+  font-weight: 600;
+  padding: 8px 12px;
+  text-decoration: none;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.contact a svg {
+  width: 17px;
 }

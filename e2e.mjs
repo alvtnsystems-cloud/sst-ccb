@@ -63,7 +63,34 @@ try {
   await click("Teste Um");
   await click("Editar");
   await label("Nome do voluntário").fill("Teste Editado");
+  await label("Telefone do voluntário (opcional)").fill("(11) 90000-0000");
+  await label("Nome do contato").fill("Contato Fictício");
+  await label("Telefone de emergência").fill("+55 11 3000-0000");
+  await size();
+  await p.screenshot({ path: "/tmp/phone4.png" });
+
   await save();
+  await click("Teste Editado");
+  await shown("Contato Fictício");
+  assert.deepEqual(
+    await p
+      .locator(".contact a")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+    ["tel:+5511900000000", "tel:+551130000000"],
+  );
+  await size();
+  await p.screenshot({ path: "/tmp/card4.png" });
+  await label("Fechar").click();
+  for (const course of [
+    "NR 06 · Equipamento de proteção individual",
+    "NR 12 · Máquinas e equipamentos",
+  ]) {
+    await click("Teste Editado");
+    await click("Atualizar documento");
+    await p.locator("dialog select").last().selectOption({ label: course });
+    await click("Documento conferido");
+    await save();
+  }
   await more("Atividades");
   await click("Limpeza");
   await click("Integração de voluntários");
@@ -117,7 +144,9 @@ try {
     return JSON.parse(await fs.readFile(await (await dl).path(), "utf8"));
   };
   const base = await backup();
-  assert.equal(base.records.length, 3);
+  assert.equal(base.records.length, 5);
+  assert.equal(base.people[0].emergencyName, "Contato Fictício");
+  assert.equal(base.people[0].phone, "(11) 90000-0000");
   const upload = async (name, content) =>
     p
       .locator("input[type=file]")
@@ -150,6 +179,19 @@ try {
   await click("Voluntários");
   await shown("Teste Editado");
   assert.equal(await p.locator("main .row").count(), 2);
+  await click("Teste Editado");
+  await shown("Contato Fictício");
+  await click("Editar");
+  for (const name of [
+    "Telefone do voluntário (opcional)",
+    "Telefone de emergência",
+    "Nome do contato",
+  ])
+    await label(name).fill("");
+  await save();
+  await click("Teste Editado");
+  assert.equal(await p.locator(".contact").count(), 0);
+  await label("Fechar").click();
   await click("Teste Dois");
   await click("Editar");
   await click("Voluntário ativo");

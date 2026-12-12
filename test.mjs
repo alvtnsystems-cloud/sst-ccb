@@ -32,13 +32,13 @@ test("backup completo e migração", () => {
       version: v,
       ...(v === 2 ? { demo: false } : {}),
     });
-    assert.equal(next.version, 3);
+    assert.equal(next.version, 4);
     assert.deepEqual(next.records, legacy.records);
   }
 });
 test("rejeição de versão futura, dados extras, datas e vínculos", () => {
   for (const f of [
-    (b) => (b.version = 4),
+    (b) => (b.version = 5),
     (b) => (b.people[0].cpf = ""),
     (b) => (b.people[0].id = b.id),
     (b) => (b.records[0].date = "2025-02-29"),
@@ -110,4 +110,43 @@ test("sem prazo não equivale a regular", () => {
     overview(b)[0].docs.find((t) => t.c.id === r.course).status,
     "Sem prazo",
   );
+});
+test("migra v3 sem duplicar NR-6 ou NR12 e preserva vínculos", () => {
+  const old = demo();
+  old.version = 3;
+  old.courses = old.courses.filter((c) => !/^NR (06|12)/.test(c.name));
+  const b = validate(old);
+  assert.deepEqual(b.records, old.records);
+  assert.deepEqual(b.jobs, old.jobs);
+  assert.deepEqual(
+    b.courses.slice(-2).map((c) => [c.name.slice(0, 5), c.months]),
+    [
+      ["NR 06", 0],
+      ["NR 12", 0],
+    ],
+  );
+  b.version = 3;
+  b.courses.at(-2).name = "NR-6";
+  b.courses.at(-1).name = "NR12";
+  assert.deepEqual(validate(b).courses, b.courses);
+});
+test("contatos são opcionais, protegidos no CSV e preservados no backup", () => {
+  const b = append(fresh("Comum"), "nome\nExemplo");
+  const p = b.people[0];
+  p.phone = "(11) 90000-0000";
+  p.emergencyName = "Exemplo Emergência";
+  p.emergencyPhone = "+55 11 3000-0000";
+  assert.deepEqual(validate(JSON.parse(JSON.stringify(b))), b);
+  assert.doesNotMatch(csv(b), /0000|Emergência/);
+  for (const tel of [
+    "1234",
+    "(11) 3000-0000;9",
+    "123.456.789-00",
+    "javascript:0",
+  ]) {
+    p.emergencyPhone = tel;
+    assert.throws(() => validate(b));
+  }
+  delete p.emergencyPhone;
+  assert.throws(() => validate(b));
 });

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Phone,
   LayoutDashboard,
   Users,
   GraduationCap,
@@ -41,6 +42,8 @@ import {
   check,
   validate,
   fresh,
+  validPhone,
+  dialNumber,
   demo,
   overview,
   deadline,
@@ -150,6 +153,35 @@ function Avatar({ p }: { p: Person }) {
 }
 const toggle = (a: string[], id: string) =>
   a.includes(id) ? a.filter((k) => k !== id) : [...a, id];
+function Contact({
+  label,
+  phone,
+  name,
+}: {
+  label: string;
+  phone?: string;
+  name?: string;
+}) {
+  if (!phone && !name) return null;
+  return (
+    <div className="contact">
+      <div className="grow">
+        <small>{label}</small>
+        {name && <b>{name}</b>}
+        {phone && <div>{phone}</div>}
+      </div>
+      {phone && (
+        <a
+          href={dialNumber(phone)}
+          aria-label={"Ligar para " + (name || label)}
+        >
+          <Phone />
+          Ligar
+        </a>
+      )}
+    </div>
+  );
+}
 type Form = { kind: string; title: string; data: any };
 async function readText(file: File) {
   check(file.size <= 32 * 1024 * 1024, "Arquivo acima de 32 MiB.");
@@ -736,6 +768,25 @@ function App({ initial, welcome }: { initial: Doc; welcome: () => void }) {
     }
     const value = { ...d, id: d.id || uid() };
     if ("name" in value) value.name = value.name.trim();
+    if (k === "people") {
+      for (const field of ["phone", "emergencyPhone", "emergencyName"]) {
+        if (!value[field]?.trim()) delete value[field];
+        else value[field] = value[field].trim();
+      }
+      for (const field of ["phone", "emergencyPhone"]) {
+        if (value[field] && !validPhone(value[field]))
+          throw Error(
+            (field === "phone"
+              ? "Telefone do voluntário"
+              : "Telefone de emergência") +
+              " inválido. Informe o DDD e o número com 8 ou 9 dígitos.",
+          );
+      }
+      if (value.emergencyName && !value.emergencyPhone)
+        throw Error(
+          "Informe o telefone de emergência ou deixe o nome do contato em branco.",
+        );
+    }
 
     if (k === "records") {
       const people = d.batch ? d.selected : [d.person];
@@ -1507,6 +1558,12 @@ function App({ initial, welcome }: { initial: Doc; welcome: () => void }) {
               <p>
                 {d.active ? "Ativo" : "Inativo"} · {jobs(d)}
               </p>
+              <Contact label="Telefone do voluntário" phone={current.p.phone} />
+              <Contact
+                label="Contato de emergência"
+                name={current.p.emergencyName}
+                phone={current.p.emergencyPhone}
+              />
               {d.active && (
                 <button className="primary" onClick={() => record(d.id)}>
                   <Plus />
@@ -1609,8 +1666,47 @@ function App({ initial, welcome }: { initial: Doc; welcome: () => void }) {
               {k === "people" && (
                 <>
                   {input("Nome do voluntário")}
+                  <label>
+                    Telefone do voluntário (opcional)
+                    <input
+                      type="tel"
+                      autoComplete="off"
+                      placeholder="(00) 00000-0000"
+                      maxLength={24}
+                      value={d.phone ?? ""}
+                      onChange={(e) => change({ phone: e.target.value })}
+                    />
+                  </label>
+                  <fieldset className="emergency">
+                    <legend>Contato de emergência (opcional)</legend>
+                    <label>
+                      Nome do contato
+                      <input
+                        maxLength={100}
+                        autoComplete="off"
+                        value={d.emergencyName ?? ""}
+                        onChange={(e) =>
+                          change({ emergencyName: e.target.value })
+                        }
+                      />
+                    </label>
+                    <label>
+                      Telefone de emergência
+                      <input
+                        type="tel"
+                        autoComplete="off"
+                        placeholder="(00) 00000-0000"
+                        maxLength={24}
+                        value={d.emergencyPhone ?? ""}
+                        onChange={(e) =>
+                          change({ emergencyPhone: e.target.value })
+                        }
+                      />
+                    </label>
+                  </fieldset>
                   <small>
-                    Use apenas o nome. Não registre CPF ou dados de saúde.
+                    Use telefones brasileiros com DDD. Os contatos ficam na
+                    ficha e no backup .ssma. Não registre CPF ou dados de saúde.
                   </small>
                   {box("Voluntário ativo", d.active, () =>
                     change({ active: !d.active }),
