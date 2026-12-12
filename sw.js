@@ -1,5 +1,5 @@
 
-const prefix='ssma:'+self.registration.scope+':',cache=prefix+'1797071348586'
-self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(["./192.png","./512.png","./app.webmanifest","./index.html","./logo.svg","./paisagem.svg","./assets/index-C9VaNad0.js","./assets/index-mb_S5bsK.css","./"].map(path=>new Request(path,{cache:"reload"}))))))
+const prefix='ssma:'+self.registration.scope+':',cache=prefix+'1797072203582'
+self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(["./192.png","./512.png","./app.webmanifest","./index.html","./logo.svg","./paisagem.svg","./assets/index-C7faLBTb.css","./assets/index-CcZA5dRU.js","./"].map(path=>new Request(path,{cache:"reload"}))))))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==cache)await caches.delete(k);await clients.claim()})()))
 self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))e.respondWith(caches.open(cache).then(async c=>(await c.match(e.request,{ignoreSearch:true}))||fetch(e.request)))})
